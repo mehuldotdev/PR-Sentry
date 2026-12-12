@@ -15,7 +15,7 @@ class Settings(BaseSettings):
     )
 
     # LLM & Embeddings
-    gemini_api_key: str = Field(..., description="Google Gemini API key")
+    gemini_api_key: str = Field(default="", description="Google Gemini API key")
     gemini_model: str = Field(default="gemini-3.5-flash-lite", description="Gemini reasoning model")
     embedding_model: str = Field(default="gemini-embedding-001", description="Gemini embedding model")
     embedding_dim: int = Field(default=768, description="Vector embedding dimension")

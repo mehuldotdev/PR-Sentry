@@ -66,6 +66,8 @@ def _extract_retry_delay(exc: Exception, default_delay: float) -> float:
 def _call_gemini_structured(prompt: str, schema: type[BaseModel]) -> BaseModel:
     """Invoke Gemini with strict Pydantic structured output and 429 backoff retries."""
     settings = get_settings()
+    if not settings.gemini_api_key:
+        raise RuntimeError("GEMINI_API_KEY is not configured.")
     client = genai.Client(api_key=settings.gemini_api_key)
     max_attempts = 4
 

@@ -299,6 +299,8 @@ def chunk_file(rel_path: str, source: str) -> list[CodeChunk]:
 def _get_genai_client() -> genai.Client:
     """Create a configured Google GenAI client."""
     settings = get_settings()
+    if not settings.gemini_api_key:
+        raise RuntimeError("GEMINI_API_KEY is not configured.")
     return genai.Client(api_key=settings.gemini_api_key)
 
 
