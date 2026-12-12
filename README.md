@@ -1,19 +1,33 @@
 # PR-Sentry
 
-**PR-Sentry** is a production-grade, event-driven **Autonomous PR & CI Incident Triage Agent** built with FastAPI, LangGraph (`PostgresSaver`), PostgreSQL 16 (`pgvector` + `tsvector` GIN), and Google Gemini (`gemini-3.5-flash-lite` + `gemini-embedding-001`).
+[![CI](https://github.com/mehuldotdev/PR-Sentry/actions/workflows/ci.yml/badge.svg)](https://github.com/mehuldotdev/PR-Sentry/actions/workflows/ci.yml)
+
+**PR-Sentry** is a production-grade, event-driven **Autonomous PR & CI Incident Triage Agent** built with FastAPI, LangGraph (`PostgresSaver`), PostgreSQL (`pgvector` + `tsvector` GIN), and Google Gemini (`gemini-3.5-flash-lite` + `gemini-embedding-001`).
 
 It ingests Git repositories on AST/function boundaries, verifies incoming GitHub webhooks via HMAC-SHA256, investigates root causes using Hybrid Reciprocal Rank Fusion (RRF) search and deterministic local Git/AST tools, pauses at a Human-in-the-Loop (HITL) checkpoint before publishing PR reviews, and ships with a 6-scenario deterministic evaluation harness.
+
+---
+
+## Live Demo & Benchmark
+
+![PR-Sentry Webhook Triage & Eval Demo](docs/demo.gif)
 
 ---
 
 ## Directory Structure
 
 ```text
-RepoGuard/
+PR-Sentry/
+├── .github/workflows/ci.yml # GitHub Actions CI (compile + pytest)
 ├── docker-compose.yml       # PostgreSQL 16 + pgvector with healthcheck
 ├── requirements.txt         # Python 3.11+ dependencies
+├── pyproject.toml           # pytest configuration
 ├── .env.example             # Environment variable template
 ├── eval.py                  # 6-bug seeded repo fixture & benchmark runner
+├── docs/
+│   └── demo.gif             # Animated triage & benchmark demo
+├── tests/
+│   └── test_pr_sentry.py    # Offline unit tests
 ├── README.md
 └── app/
     ├── __init__.py
@@ -41,7 +55,7 @@ RepoGuard/
 |                    LangGraph State Machine (PostgresSaver)                  |
 |                                                                             |
 |  [parse_diff_node] ---> [hybrid_retrieve_node] ---> [tool_execution_node]   |
-|     (Gemini 2.5)          (pgvector + tsvector)     (git blame, refs)       |
+|     (Gemini 3.5)          (pgvector + tsvector)     (git blame, refs)       |
 |                                  ^                            |             |
 |                                  |  insufficient (<2 iters)   v             |
 |                                  +-------------------- [grader_node]        |

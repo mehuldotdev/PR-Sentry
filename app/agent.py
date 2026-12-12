@@ -85,10 +85,12 @@ def _call_gemini_structured(prompt: str, schema: type[BaseModel]) -> BaseModel:
             if response.parsed is not None:
                 return response.parsed
             return schema.model_validate_json(response.text)
-        except genai_errors.ClientError as exc:
-            if exc.code == 429 and attempt < max_attempts - 1:
-                delay = _extract_retry_delay(exc, default_delay=15.0 * (attempt + 1))
-                logger.warning("Gemini 429 rate limit hit; retrying in %.1fs...", delay)
+        except (genai_errors.ClientError, genai_errors.ServerError) as exc:
+            status_code = getattr(exc, "code", None)
+            if status_code in (429, 500, 502, 503, 504) and attempt < max_attempts - 1:
+                default_wait = 15.0 * (attempt + 1) if status_code == 429 else 4.0 * (attempt + 1)
+                delay = _extract_retry_delay(exc, default_delay=default_wait)
+                logger.warning("Gemini API %s transient error; retrying in %.1fs...", status_code, delay)
                 time.sleep(delay)
                 continue
             raise

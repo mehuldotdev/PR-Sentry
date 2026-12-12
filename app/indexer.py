@@ -327,10 +327,11 @@ def embed_texts(texts: list[str]) -> list[list[float]]:
                 for emb in response.embeddings:
                     embeddings.append(list(emb.values))
                 break
-            except genai_errors.ClientError as exc:
-                if exc.code == 429 and attempt < 3:
-                    delay = 15.0 * (attempt + 1)
-                    logger.warning("Embedding 429 rate limit; sleeping %.1fs...", delay)
+            except (genai_errors.ClientError, genai_errors.ServerError) as exc:
+                status_code = getattr(exc, "code", None)
+                if status_code in (429, 500, 502, 503, 504) and attempt < 3:
+                    delay = (15.0 if status_code == 429 else 4.0) * (attempt + 1)
+                    logger.warning("Embedding API %s error; sleeping %.1fs...", status_code, delay)
                     time.sleep(delay)
                     continue
                 raise
